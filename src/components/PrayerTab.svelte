@@ -1,5 +1,5 @@
 <script>
-  import { MapPin, RefreshCw, Play, Square, ChevronDown } from 'lucide-svelte';
+  import { MapPin, RefreshCw, Square, ChevronDown } from 'lucide-svelte';
   import { PRESET_CITIES, computePrayerSchedule } from '../lib/prayer.js';
 
   let {
@@ -82,18 +82,12 @@
     </div>
   </div>
 
-  <button
-    class={isPlayingAdzan ? 'audio-btn playing' : 'audio-btn'}
-    onclick={() => (isPlayingAdzan ? onStopAdzan() : onPlayAdzan())}
-  >
-    {#if isPlayingAdzan}
+  {#if isPlayingAdzan}
+    <button class="audio-btn playing" onclick={onStopAdzan}>
       <Square size={15} />
       <span>Hentikan Adzan Jiharkah</span>
-    {:else}
-      <Play size={15} />
-      <span>Tes Adzan Irama Jiharkah</span>
-    {/if}
-  </button>
+    </button>
+  {/if}
 
   <div class="section-title">Jadwal Sholat Hari Ini</div>
 

@@ -5,6 +5,7 @@
   let { cityName, latitude, longitude } = $props();
 
   let qiblaAngle = $derived(getQiblaAngle(latitude, longitude));
+  let targetHeading = 0;
   let heading = $state(0);
   let sensorActive = $state(false);
   let needsIosPermission = $state(
@@ -23,7 +24,7 @@
     }
     if (compassHeading !== null && !Number.isNaN(compassHeading)) {
       sensorActive = true;
-      heading = compassHeading;
+      targetHeading = compassHeading;
     }
   }
 
@@ -42,7 +43,21 @@
       window.addEventListener('deviceorientationabsolute', handleOrientation, true);
       window.addEventListener('deviceorientation', handleOrientation, true);
     }
+
+    let rafId;
+    const animate = () => {
+      if (sensorActive) {
+        const diff = ((targetHeading - heading + 540) % 360) - 180;
+        if (Math.abs(diff) > 0.05) {
+          heading = (heading + diff * 0.14 + 360) % 360;
+        }
+      }
+      rafId = requestAnimationFrame(animate);
+    };
+    rafId = requestAnimationFrame(animate);
+
     return () => {
+      cancelAnimationFrame(rafId);
       window.removeEventListener('deviceorientationabsolute', handleOrientation, true);
       window.removeEventListener('deviceorientation', handleOrientation, true);
     };
@@ -72,7 +87,7 @@
         />
         <circle cx="130" cy="130" r="88" fill="none" stroke="var(--border)" stroke-width="1" />
 
-        <g transform="rotate({-heading} 130 130)">
+        <g style="transform: rotate({-heading}deg); transform-origin: 130px 130px; will-change: transform;">
           {#each ticks as deg}
             <line
               x1="130"
@@ -91,7 +106,7 @@
           <text x="45" y="135" text-anchor="middle" fill="var(--text-muted)" font-size="12" font-weight="600">B</text>
         </g>
 
-        <g transform="rotate({needleRotation} 130 130)">
+        <g style="transform: rotate({needleRotation}deg); transform-origin: 130px 130px; will-change: transform;">
           <polygon
             points="130,36 120,130 130,118 140,130"
             fill={isAligned ? 'var(--primary)' : 'var(--gold)'}
