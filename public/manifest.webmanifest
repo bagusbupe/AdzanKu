@@ -1,0 +1,17 @@
+{
+  "name": "Adzan & Kiblat",
+  "short_name": "Adzan Kiblat",
+  "description": "Jadwal Adzan Real-time Kemenag RI, Kompas Kiblat, dan Kumpulan Doa Harian",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#091512",
+  "theme_color": "#0D5C4B",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

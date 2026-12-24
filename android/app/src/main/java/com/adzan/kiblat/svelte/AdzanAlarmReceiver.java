@@ -1,0 +1,23 @@
+package com.adzan.kiblat.svelte;
+
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+
+import androidx.core.content.ContextCompat;
+
+public class AdzanAlarmReceiver extends BroadcastReceiver {
+    public static final String ACTION_TRIGGER_ADZAN = "com.adzan.kiblat.svelte.TRIGGER_ADZAN";
+    public static final String EXTRA_PRAYER_NAME = "extra_prayer_name";
+
+    @Override
+    public void onReceive(Context context, Intent intent) {
+        if (intent != null && ACTION_TRIGGER_ADZAN.equals(intent.getAction())) {
+            String prayerName = intent.getStringExtra(EXTRA_PRAYER_NAME);
+            Intent serviceIntent = new Intent(context, AdzanPlayerService.class);
+            serviceIntent.setAction(AdzanPlayerService.ACTION_START);
+            serviceIntent.putExtra(AdzanPlayerService.EXTRA_PRAYER_NAME, prayerName != null ? prayerName : "Sholat");
+            ContextCompat.startForegroundService(context, serviceIntent);
+        }
+    }
+}

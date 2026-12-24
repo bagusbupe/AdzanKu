@@ -1,0 +1,8 @@
+{
+  "appId": "com.adzan.kiblat.svelte",
+  "appName": "Adzan & Kiblat",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": true
+  }
+}

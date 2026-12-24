@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Adzan &amp; Kiblat</string>
+    <string name="title_activity_main">Adzan &amp; Kiblat</string>
+    <string name="package_name">com.adzan.kiblat.svelte</string>
+    <string name="custom_url_scheme">com.adzan.kiblat.svelte</string>
+</resources>
