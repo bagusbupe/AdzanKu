@@ -26,7 +26,7 @@ public class AdzanBridge {
 
         @Override
         public void onSensorChanged(SensorEvent event) {
-            if (event.sensor.type == Sensor.TYPE_ROTATION_VECTOR) {
+            if (event.sensor.getType() == Sensor.TYPE_ROTATION_VECTOR) {
                 SensorManager.getRotationMatrixFromVector(rotationMatrix, event.values);
                 SensorManager.getOrientation(rotationMatrix, orientation);
                 float deg = (float) Math.toDegrees(orientation[0]);
