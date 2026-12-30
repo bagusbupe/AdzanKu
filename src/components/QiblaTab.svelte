@@ -1,5 +1,4 @@
 <script>
-  import { Compass } from 'lucide-svelte';
   import { getQiblaAngle } from '../lib/prayer.js';
 
   let { cityName, latitude, longitude } = $props();
@@ -8,10 +7,9 @@
   let targetHeading = 0;
   let heading = $state(0);
   let sensorActive = $state(false);
-  let needsIosPermission = $state(
+  let iosPermissionNeeded =
     typeof DeviceOrientationEvent !== 'undefined' &&
-      typeof DeviceOrientationEvent.requestPermission === 'function'
-  );
+    typeof DeviceOrientationEvent.requestPermission === 'function';
 
   const ticks = Array.from({ length: 24 }, (_, idx) => idx * 15);
 
@@ -28,11 +26,12 @@
     }
   }
 
-  async function enableIosCompass() {
+  async function tryRequestIosCompass() {
+    if (!iosPermissionNeeded) return;
     try {
       const res = await DeviceOrientationEvent.requestPermission();
       if (res === 'granted') {
-        needsIosPermission = false;
+        iosPermissionNeeded = false;
         window.addEventListener('deviceorientation', handleOrientation, true);
       }
     } catch (_) {}
@@ -45,7 +44,7 @@
       typeof window.AdzanNative.startCompass === 'function' &&
       window.AdzanNative.startCompass();
 
-    if (!useNativeCompass && !needsIosPermission) {
+    if (!useNativeCompass && !iosPermissionNeeded) {
       window.addEventListener('deviceorientationabsolute', handleOrientation, true);
       window.addEventListener('deviceorientation', handleOrientation, true);
     }
@@ -85,7 +84,7 @@
   let isAligned = $derived(sensorActive && delta <= 4);
 </script>
 
-<div class="qibla-page">
+<div class="qibla-page" role="presentation" onclick={tryRequestIosCompass}>
   <div class="header">
     <h2>Kompas Arah Kiblat</h2>
     <p>{cityName} • {latitude.toFixed(2)}°, {longitude.toFixed(2)}°</p>
@@ -141,13 +140,6 @@
     </div>
   </div>
 
-  {#if needsIosPermission}
-    <button class="perm-btn" onclick={enableIosCompass}>
-      <Compass size={16} />
-      <span>Aktifkan Sensor Kompas</span>
-    </button>
-  {/if}
-
   <div class={isAligned ? 'status-card aligned' : 'status-card'}>
     {#if isAligned}
       <strong>Tepat Menghadap Kiblat</strong>
@@ -157,7 +149,7 @@
       <p>Gerakkan HP membentuk angka 8 bila kompas perlu kalibrasi.</p>
     {:else}
       <strong>Arah Kiblat: {Math.round(qiblaAngle)}° dari Utara</strong>
-      <p>Buka di HP dengan sensor kompas agar jarum berputar otomatis mengikuti arah hadap Anda.</p>
+      <p>Sensor kompas otomatis aktif di perangkat yang mendukung magnetometer.</p>
     {/if}
   </div>
 </div>
@@ -227,18 +219,6 @@
   .degree-readout span {
     font-size: 10px;
     color: var(--text-muted);
-  }
-
-  .perm-btn {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    background: var(--primary);
-    color: #fff;
-    padding: 10px 18px;
-    border-radius: 999px;
-    font-size: 13px;
-    font-weight: 600;
   }
 
   .status-card {

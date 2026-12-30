@@ -1,6 +1,11 @@
 <script>
-  import { MapPin, RefreshCw, Square, ChevronDown } from 'lucide-svelte';
-  import { PRESET_CITIES, computePrayerSchedule } from '../lib/prayer.js';
+  import { MapPin, RefreshCw, Square, ChevronDown, CalendarDays } from 'lucide-svelte';
+  import {
+    PRESET_CITIES,
+    computePrayerSchedule,
+    getHijriDateString,
+    getImsakiyah30Days,
+  } from '../lib/prayer.js';
 
   let {
     cityName,
@@ -17,6 +22,7 @@
 
   let now = $state(new Date());
   let showCityModal = $state(false);
+  let showImsakiyahModal = $state(false);
 
   $effect(() => {
     const id = setInterval(() => {
@@ -26,6 +32,9 @@
   });
 
   let schedule = $derived(computePrayerSchedule(latitude, longitude, now));
+  let imsakiyahRows = $derived(
+    showImsakiyahModal ? getImsakiyah30Days(latitude, longitude, now) : []
+  );
 
   let countdown = $derived.by(() => {
     const diffSec = Math.max(
@@ -55,6 +64,8 @@
       year: 'numeric',
     })
   );
+
+  let hijriStr = $derived(getHijriDateString(now));
 </script>
 
 <div class="page">
@@ -72,11 +83,14 @@
 
     <div class="clock">{clockStr}</div>
     <div class="date">{dateStr}</div>
+    {#if hijriStr}
+      <div class="hijri-date">{hijriStr}</div>
+    {/if}
 
     <div class="countdown-box">
       <div>
         <div class="cd-label">Menuju {schedule.nextItem.label}</div>
-        <div class="cd-sub">Metode Kemenag RI</div>
+        <div class="cd-sub">Kemenag RI (Ihtiyat +2m)</div>
       </div>
       <div class="cd-time">-{countdown}</div>
     </div>
@@ -85,11 +99,17 @@
   {#if isPlayingAdzan}
     <button class="audio-btn playing" onclick={onStopAdzan}>
       <Square size={15} />
-      <span>Hentikan Adzan Jiharkah</span>
+      <span>Hentikan Adzan</span>
     </button>
   {/if}
 
-  <div class="section-title">Jadwal Sholat Hari Ini</div>
+  <div class="section-row">
+    <div class="section-title">Jadwal Sholat &amp; Imsak</div>
+    <button class="imsakiyah-btn" onclick={() => (showImsakiyahModal = true)}>
+      <CalendarDays size={14} />
+      <span>Imsakiyah 30 Hari</span>
+    </button>
+  </div>
 
   <div class="prayer-list">
     {#each schedule.items as item (item.key)}
@@ -98,6 +118,8 @@
           <div class="prayer-name">{item.label}</div>
           {#if item.isNext}
             <span class="badge-next">Berikutnya</span>
+          {:else if item.key === 'imsak'}
+            <span class="badge-imsak">Sahur</span>
           {/if}
         </div>
         <div class="prayer-right">
@@ -145,6 +167,51 @@
         {/each}
       </div>
       <button class="modal-close" onclick={() => (showCityModal = false)}>Tutup</button>
+    </div>
+  </div>
+{/if}
+
+{#if showImsakiyahModal}
+  <div class="modal-backdrop" role="presentation" onclick={() => (showImsakiyahModal = false)}>
+    <div
+      class="modal modal-wide"
+      role="dialog"
+      tabindex="-1"
+      onclick={(e) => e.stopPropagation()}
+      onkeydown={(e) => e.key === 'Escape' && (showImsakiyahModal = false)}
+    >
+      <div class="modal-title">Jadwal Imsakiyah 30 Hari ({cityName})</div>
+      <div class="table-wrap">
+        <table class="imsak-table">
+          <thead>
+            <tr>
+              <th>Tgl</th>
+              <th>Imsak</th>
+              <th>Subuh</th>
+              <th>Dzuhur</th>
+              <th>Ashar</th>
+              <th>Maghrib</th>
+              <th>Isya</th>
+            </tr>
+          </thead>
+          <tbody>
+            {#each imsakiyahRows as row}
+              <tr>
+                <td>
+                  <div class="tgl-main">{row.dayLabel}</div>
+                </td>
+                <td class="col-imsak">{row.imsak}</td>
+                <td>{row.fajr}</td>
+                <td>{row.dhuhr}</td>
+                <td>{row.asr}</td>
+                <td class="col-maghrib">{row.maghrib}</td>
+                <td>{row.isha}</td>
+              </tr>
+            {/each}
+          </tbody>
+        </table>
+      </div>
+      <button class="modal-close" onclick={() => (showImsakiyahModal = false)}>Tutup</button>
     </div>
   </div>
 {/if}
@@ -204,9 +271,16 @@
 
   .date {
     font-size: 13px;
-    color: rgba(255, 255, 255, 0.82);
+    color: rgba(255, 255, 255, 0.86);
     margin-top: 4px;
     text-transform: capitalize;
+  }
+
+  .hijri-date {
+    font-size: 12px;
+    color: #f0cb63;
+    font-weight: 600;
+    margin-top: 2px;
   }
 
   .countdown-box {
@@ -242,20 +316,20 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    box-shadow: var(--shadow);
-    color: var(--primary-text);
+    background: rgba(217, 67, 67, 0.12);
+    border: 1px solid var(--danger);
+    color: var(--danger);
     padding: 13px;
     border-radius: 16px;
     font-size: 14px;
     font-weight: 600;
   }
 
-  .audio-btn.playing {
-    background: rgba(217, 67, 67, 0.12);
-    border-color: var(--danger);
-    color: var(--danger);
+  .section-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 4px;
   }
 
   .section-title {
@@ -264,7 +338,18 @@
     text-transform: uppercase;
     letter-spacing: 0.6px;
     color: var(--text-muted);
-    margin-top: 4px;
+  }
+
+  .imsakiyah-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--primary-text);
+    background: var(--primary-soft);
+    padding: 6px 11px;
+    border-radius: 999px;
   }
 
   .prayer-list {
@@ -306,6 +391,15 @@
     font-weight: 700;
     background: var(--gold-soft);
     color: var(--gold);
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+
+  .badge-imsak {
+    font-size: 10px;
+    font-weight: 700;
+    background: var(--primary-soft);
+    color: var(--primary-text);
     padding: 3px 9px;
     border-radius: 999px;
   }
@@ -358,7 +452,7 @@
     backdrop-filter: blur(4px);
     display: grid;
     place-items: center;
-    padding: 20px;
+    padding: 16px;
     z-index: 50;
   }
 
@@ -372,8 +466,12 @@
     padding: 18px;
   }
 
+  .modal-wide {
+    max-width: 450px;
+  }
+
   .modal-title {
-    font-size: 17px;
+    font-size: 16px;
     font-weight: 700;
     margin-bottom: 12px;
   }
@@ -397,6 +495,51 @@
     font-weight: 500;
     text-align: left;
     color: var(--text);
+  }
+
+  .table-wrap {
+    max-height: 360px;
+    overflow: auto;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+
+  .imsak-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .imsak-table th {
+    position: sticky;
+    top: 0;
+    background: var(--surface-2);
+    padding: 8px 4px;
+    font-weight: 700;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .imsak-table td {
+    padding: 8px 4px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tgl-main {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .col-imsak {
+    font-weight: 700;
+    color: var(--primary-text);
+  }
+
+  .col-maghrib {
+    font-weight: 700;
+    color: var(--gold);
   }
 
   .modal-close {

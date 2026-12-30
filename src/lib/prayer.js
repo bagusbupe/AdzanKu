@@ -21,6 +21,7 @@ export const PRESET_CITIES = [
 ];
 
 export const PRAYER_META = [
+  { key: 'imsak', label: 'Imsak', hasAdzan: false },
   { key: 'fajr', label: 'Subuh', hasAdzan: true },
   { key: 'sunrise', label: 'Terbit', hasAdzan: false },
   { key: 'dhuhr', label: 'Dzuhur', hasAdzan: true },
@@ -34,6 +35,12 @@ function getKemenagParams() {
   params.fajrAngle = 20;
   params.ishaAngle = 18;
   params.madhab = Madhab.Shafi;
+  // Ihtiyat +2 menit standar Kemenag RI
+  params.adjustments.fajr = 2;
+  params.adjustments.dhuhr = 2;
+  params.adjustments.asr = 2;
+  params.adjustments.maghrib = 2;
+  params.adjustments.isha = 2;
   return params;
 }
 
@@ -49,11 +56,25 @@ export function formatTimeHHMM(date) {
   });
 }
 
+export function getHijriDateString(date = new Date()) {
+  try {
+    return new Intl.DateTimeFormat('id-ID-u-ca-islamic-umalqura', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    }).format(date);
+  } catch {
+    return '';
+  }
+}
+
 export function computePrayerSchedule(lat, lon, now = new Date()) {
   const coords = new Coordinates(lat, lon);
   const params = getKemenagParams();
   const todayTimes = new PrayerTimes(coords, now, params);
   const nextPrayerEnum = todayTimes.nextPrayer(now);
+
+  const imsakTime = new Date(todayTimes.fajr.getTime() - 10 * 60 * 1000);
 
   const enumMap = {
     fajr: Prayer.Fajr,
@@ -65,17 +86,17 @@ export function computePrayerSchedule(lat, lon, now = new Date()) {
   };
 
   const items = PRAYER_META.map((meta) => {
-    const time = todayTimes[meta.key];
+    const time = meta.key === 'imsak' ? imsakTime : todayTimes[meta.key];
     return {
       ...meta,
       time,
       formatted: formatTimeHHMM(time),
-      isNext: nextPrayerEnum === enumMap[meta.key],
+      isNext: meta.key !== 'imsak' && nextPrayerEnum === enumMap[meta.key],
     };
   });
 
-  // Target countdown berikutnya
-  let nextItem = items.find((i) => i.time.getTime() > now.getTime());
+  // Target countdown berikutnya (abaikan imsak jika subuh lebih relevan, atau ikuti sholat)
+  let nextItem = items.find((i) => i.key !== 'imsak' && i.time.getTime() > now.getTime());
   if (!nextItem) {
     const tomorrow = new Date(now);
     tomorrow.setDate(tomorrow.getDate() + 1);
@@ -91,4 +112,28 @@ export function computePrayerSchedule(lat, lon, now = new Date()) {
   }
 
   return { items, nextItem };
+}
+
+export function getImsakiyah30Days(lat, lon, startDate = new Date()) {
+  const coords = new Coordinates(lat, lon);
+  const params = getKemenagParams();
+  const rows = [];
+
+  for (let i = 0; i < 30; i++) {
+    const d = new Date(startDate);
+    d.setDate(d.getDate() + i);
+    const times = new PrayerTimes(coords, d, params);
+    const imsak = new Date(times.fajr.getTime() - 10 * 60 * 1000);
+    rows.push({
+      dayLabel: d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' }),
+      hijri: getHijriDateString(d).replace(/\s*H$/i, ''),
+      imsak: formatTimeHHMM(imsak),
+      fajr: formatTimeHHMM(times.fajr),
+      dhuhr: formatTimeHHMM(times.dhuhr),
+      asr: formatTimeHHMM(times.asr),
+      maghrib: formatTimeHHMM(times.maghrib),
+      isha: formatTimeHHMM(times.isha),
+    });
+  }
+  return rows;
 }
