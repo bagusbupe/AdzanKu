@@ -1,6 +1,44 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">
-  <rect width="108" height="108" rx="24" fill="#0D5C4B"/>
-  <path d="M54 22c-6 6-16 13-16 24h32c0-11-10-18-16-24z" fill="#D4AF37"/>
-  <path d="M34 48h40v34H62V68c0-4.4-3.6-8-8-8s-8 3.6-8 8v14H34z" fill="#FFFFFF"/>
-  <path d="M54 14l2 5h5l-4 3 1.5 5-4.5-3-4.5 3 1.5-5-4-3h5z" fill="#D4AF37"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#064437"/>
+      <stop offset="55%" stop-color="#0D5C4B"/>
+      <stop offset="100%" stop-color="#168068"/>
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F2D16B"/>
+      <stop offset="100%" stop-color="#C89B2B"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)"/>
+
+  <!-- Subtle inner ring -->
+  <rect x="24" y="24" width="464" height="464" rx="92" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="3"/>
+
+  <!-- Crescent Moon above dome -->
+  <path d="M268 82a34 34 0 1 0 36 46 27 27 0 1 1-36-46z" fill="url(#goldGrad)"/>
+
+  <!-- Dome Finial -->
+  <rect x="253" y="132" width="6" height="22" rx="3" fill="url(#goldGrad)"/>
+
+  <!-- Main Mosque Dome -->
+  <path d="M256 150c-44 26-84 64-84 114h168c0-50-40-88-84-114z" fill="url(#goldGrad)"/>
+
+  <!-- Left Minaret -->
+  <rect x="110" y="218" width="32" height="178" rx="6" fill="#FFFFFF"/>
+  <path d="M126 178c-12 12-20 24-20 40h40c0-16-8-28-20-40z" fill="url(#goldGrad)"/>
+  <rect x="104" y="264" width="44" height="10" rx="5" fill="url(#goldGrad)"/>
+
+  <!-- Right Minaret -->
+  <rect x="370" y="218" width="32" height="178" rx="6" fill="#FFFFFF"/>
+  <path d="M386 178c-12 12-20 24-20 40h40c0-16-8-28-20-40z" fill="url(#goldGrad)"/>
+  <rect x="364" y="264" width="44" height="10" rx="5" fill="url(#goldGrad)"/>
+
+  <!-- Main Mosque Body with Arched Door -->
+  <path d="M158 276h196v120H292v-54c0-20-16-36-36-36s-36 16-36 36v54h-62V276z" fill="#FFFFFF"/>
+
+  <!-- Base Platform -->
+  <rect x="92" y="396" width="328" height="18" rx="9" fill="url(#goldGrad)"/>
 </svg>
