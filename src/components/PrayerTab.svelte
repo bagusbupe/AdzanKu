@@ -118,8 +118,6 @@
           <div class="prayer-name">{item.label}</div>
           {#if item.isNext}
             <span class="badge-next">Berikutnya</span>
-          {:else if item.key === 'imsak'}
-            <span class="badge-imsak">Sahur</span>
           {/if}
         </div>
         <div class="prayer-right">

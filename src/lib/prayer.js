@@ -56,16 +56,63 @@ export function formatTimeHHMM(date) {
   });
 }
 
+const HIJRI_MONTHS = [
+  'Muharram',
+  'Safar',
+  'Rabiul Awal',
+  'Rabiul Akhir',
+  'Jumadil Awal',
+  'Jumadil Akhir',
+  'Rajab',
+  'Syaban',
+  'Ramadhan',
+  'Syawal',
+  'Zulkaidah',
+  'Zulhijah',
+];
+
+function toHijriFallback(date) {
+  const d = date.getDate();
+  const m = date.getMonth() + 1;
+  const y = date.getFullYear();
+  let jd =
+    Math.floor((1461 * (y + 4800 + Math.floor((m - 14) / 12))) / 4) +
+    Math.floor((367 * (m - 2 - 12 * Math.floor((m - 14) / 12))) / 12) -
+    Math.floor((3 * Math.floor((y + 4900 + Math.floor((m - 14) / 12)) / 100)) / 4) +
+    d -
+    32075;
+  let l = jd - 1948440 + 10632;
+  const n = Math.floor((l - 1) / 10631);
+  l = l - 10631 * n + 354;
+  const j =
+    Math.floor((10985 - l) / 5316) * Math.floor((50 * l) / 17719) +
+    Math.floor(l / 5670) * Math.floor((43 * l) / 15238);
+  l =
+    l -
+    Math.floor((30 - j) / 15) * Math.floor((17719 * j) / 50) -
+    Math.floor(j / 16) * Math.floor((15238 * j) / 43) +
+    29;
+  const hMonth = Math.floor((24 * l) / 709);
+  const hDay = l - Math.floor((709 * hMonth) / 24);
+  const hYear = 30 * n + j - 30;
+  return `${hDay} ${HIJRI_MONTHS[hMonth - 1] || ''} ${hYear} H`;
+}
+
 export function getHijriDateString(date = new Date()) {
   try {
-    return new Intl.DateTimeFormat('id-ID-u-ca-islamic-umalqura', {
+    const formatted = new Intl.DateTimeFormat('id-ID-u-ca-islamic-umalqura', {
       day: 'numeric',
       month: 'long',
       year: 'numeric',
     }).format(date);
+    // Pastikan hasil benar-benar Hijriah (bukan fallback Masehi di WebView lama)
+    if (formatted && /H$/i.test(formatted.trim())) {
+      return formatted;
+    }
   } catch {
-    return '';
+    // Gunakan perhitungan matematis jika Intl tidak didukung
   }
+  return toHijriFallback(date);
 }
 
 export function computePrayerSchedule(lat, lon, now = new Date()) {
