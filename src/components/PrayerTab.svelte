@@ -5,6 +5,7 @@
     computePrayerSchedule,
     getHijriDateString,
     getImsakiyah30Days,
+    isRamadhanSeason,
   } from '../lib/prayer.js';
 
   let {
@@ -31,7 +32,11 @@
     return () => clearInterval(id);
   });
 
+  let showImsak = $derived(isRamadhanSeason(now));
   let schedule = $derived(computePrayerSchedule(latitude, longitude, now));
+  let visibleItems = $derived(
+    showImsak ? schedule.items : schedule.items.filter((i) => i.key !== 'imsak')
+  );
   let imsakiyahRows = $derived(
     showImsakiyahModal ? getImsakiyah30Days(latitude, longitude, now) : []
   );
@@ -104,15 +109,19 @@
   {/if}
 
   <div class="section-row">
-    <div class="section-title">Jadwal Sholat &amp; Imsak</div>
-    <button class="imsakiyah-btn" onclick={() => (showImsakiyahModal = true)}>
-      <CalendarDays size={14} />
-      <span>Imsakiyah 30 Hari</span>
-    </button>
+    <div class="section-title">
+      {showImsak ? 'Jadwal Sholat & Imsak' : 'Jadwal Sholat Hari Ini'}
+    </div>
+    {#if showImsak}
+      <button class="imsakiyah-btn" onclick={() => (showImsakiyahModal = true)}>
+        <CalendarDays size={14} />
+        <span>Imsakiyah 30 Hari</span>
+      </button>
+    {/if}
   </div>
 
   <div class="prayer-list">
-    {#each schedule.items as item (item.key)}
+    {#each visibleItems as item (item.key)}
       <div class={item.isNext ? 'prayer-card next' : 'prayer-card'}>
         <div class="prayer-left">
           <div class="prayer-name">{item.label}</div>

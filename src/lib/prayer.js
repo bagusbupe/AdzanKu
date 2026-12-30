@@ -71,7 +71,7 @@ const HIJRI_MONTHS = [
   'Zulhijah',
 ];
 
-function toHijriFallback(date) {
+function getHijriParts(date) {
   const d = date.getDate();
   const m = date.getMonth() + 1;
   const y = date.getFullYear();
@@ -95,7 +95,20 @@ function toHijriFallback(date) {
   const hMonth = Math.floor((24 * l) / 709);
   const hDay = l - Math.floor((709 * hMonth) / 24);
   const hYear = 30 * n + j - 30;
+  return { hDay, hMonth, hYear };
+}
+
+function toHijriFallback(date) {
+  const { hDay, hMonth, hYear } = getHijriParts(date);
   return `${hDay} ${HIJRI_MONTHS[hMonth - 1] || ''} ${hYear} H`;
+}
+
+/**
+ * Tampilkan Imsak & Imsakiyah mulai H-5 Ramadhan (25 Syaban) sampai akhir Ramadhan.
+ */
+export function isRamadhanSeason(date = new Date()) {
+  const { hDay, hMonth } = getHijriParts(date);
+  return hMonth === 9 || (hMonth === 8 && hDay >= 25);
 }
 
 export function getHijriDateString(date = new Date()) {
