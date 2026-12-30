@@ -39,17 +39,30 @@
   }
 
   $effect(() => {
-    if (!needsIosPermission) {
+    const useNativeCompass =
+      typeof window !== 'undefined' &&
+      window.AdzanNative &&
+      typeof window.AdzanNative.startCompass === 'function' &&
+      window.AdzanNative.startCompass();
+
+    if (!useNativeCompass && !needsIosPermission) {
       window.addEventListener('deviceorientationabsolute', handleOrientation, true);
       window.addEventListener('deviceorientation', handleOrientation, true);
     }
 
     let rafId;
     const animate = () => {
+      if (useNativeCompass) {
+        const nativeHeading = window.AdzanNative.getCompassHeading();
+        if (nativeHeading >= 0) {
+          sensorActive = true;
+          targetHeading = nativeHeading;
+        }
+      }
       if (sensorActive) {
         const diff = ((targetHeading - heading + 540) % 360) - 180;
         if (Math.abs(diff) > 0.05) {
-          heading = (heading + diff * 0.14 + 360) % 360;
+          heading = (heading + diff * 0.16 + 360) % 360;
         }
       }
       rafId = requestAnimationFrame(animate);
@@ -58,8 +71,12 @@
 
     return () => {
       cancelAnimationFrame(rafId);
-      window.removeEventListener('deviceorientationabsolute', handleOrientation, true);
-      window.removeEventListener('deviceorientation', handleOrientation, true);
+      if (useNativeCompass) {
+        window.AdzanNative.stopCompass();
+      } else {
+        window.removeEventListener('deviceorientationabsolute', handleOrientation, true);
+        window.removeEventListener('deviceorientation', handleOrientation, true);
+      }
     };
   });
 

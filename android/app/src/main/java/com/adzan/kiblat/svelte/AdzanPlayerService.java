@@ -21,6 +21,7 @@ public class AdzanPlayerService extends Service {
     public static final String ACTION_START = "com.adzan.kiblat.svelte.ACTION_START";
     public static final String ACTION_STOP = "com.adzan.kiblat.svelte.ACTION_STOP";
     public static final String EXTRA_PRAYER_NAME = "extra_prayer_name";
+    public static final String EXTRA_PRAYER_KEY = "extra_prayer_key";
 
     private MediaPlayer mediaPlayer;
     private PowerManager.WakeLock wakeLock;
@@ -38,23 +39,26 @@ public class AdzanPlayerService extends Service {
         }
 
         String prayerName = intent != null ? intent.getStringExtra(EXTRA_PRAYER_NAME) : "Sholat";
+        String prayerKey = intent != null ? intent.getStringExtra(EXTRA_PRAYER_KEY) : "fajr";
         if (prayerName == null) prayerName = "Sholat";
+        if (prayerKey == null) prayerKey = "fajr";
 
         createNotificationChannel();
-        startForeground(NOTIFICATION_ID, buildNotification(prayerName));
+        startForeground(NOTIFICATION_ID, buildNotification(prayerName, prayerKey));
         acquireWakeLock();
-        playAdzanAudio();
+        playAdzanAudio(prayerKey);
 
         return START_NOT_STICKY;
     }
 
-    private void playAdzanAudio() {
+    private void playAdzanAudio(String prayerKey) {
         if (mediaPlayer != null) {
             mediaPlayer.release();
             mediaPlayer = null;
         }
         try {
-            mediaPlayer = MediaPlayer.create(this, R.raw.adzan_jiharkah);
+            int resId = "fajr".equals(prayerKey) ? R.raw.adzan_jiharkah : R.raw.adzan_reguler;
+            mediaPlayer = MediaPlayer.create(this, resId);
             if (mediaPlayer == null) {
                 stopAdzan();
                 return;
@@ -131,7 +135,7 @@ public class AdzanPlayerService extends Service {
         }
     }
 
-    private Notification buildNotification(String prayerName) {
+    private Notification buildNotification(String prayerName, String prayerKey) {
         Intent openIntent = new Intent(this, MainActivity.class);
         openIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         PendingIntent openPending = PendingIntent.getActivity(
@@ -144,13 +148,17 @@ public class AdzanPlayerService extends Service {
             this, 1, stopIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );
 
+        String subtitle = "fajr".equals(prayerKey)
+            ? "Adzan Subuh (Jiharkah) sedang berkumandang"
+            : "Adzan sedang berkumandang";
+
         return new NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentTitle("Waktu Sholat " + prayerName + " Telah Tiba")
-            .setContentText("Adzan Irama Jiharkah sedang berkumandang")
+            .setContentText(subtitle)
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
-            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setOngoing(true)
             .setContentIntent(openPending)
             .addAction(android.R.drawable.ic_media_pause, "Hentikan Adzan", stopPending)

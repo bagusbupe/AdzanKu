@@ -51,18 +51,20 @@
   let isPlayingAdzan = $state(false);
   let lastTriggeredKey = $state('');
 
-  function playAdzan() {
+  function playAdzan(prayerKey = 'fajr') {
     if (window.AdzanNative) {
       window.AdzanNative.playTestAdzan();
       isPlayingAdzan = true;
       return;
     }
-    if (!audioEl) {
-      audioEl = new Audio('/audio/adzan_jiharkah.mp3');
-      audioEl.addEventListener('ended', () => {
-        isPlayingAdzan = false;
-      });
+    const src = prayerKey === 'fajr' ? '/audio/adzan_jiharkah.mp3' : '/audio/adzan_reguler.m4a';
+    if (audioEl) {
+      audioEl.pause();
     }
+    audioEl = new Audio(src);
+    audioEl.addEventListener('ended', () => {
+      isPlayingAdzan = false;
+    });
     audioEl.currentTime = 0;
     audioEl
       .play()
@@ -104,7 +106,7 @@
         item.time.getTime() > now.getTime() + 2000
           ? item.time.getTime()
           : tomorrowSchedule.items[idx].time.getTime();
-      window.AdzanNative.schedulePrayer(code, item.label, targetTime);
+      window.AdzanNative.schedulePrayer(code, item.key, item.label, targetTime);
     });
   }
 
@@ -175,10 +177,14 @@
           const triggerId = `${todayKey}_${item.key}`;
           if (lastTriggeredKey !== triggerId) {
             lastTriggeredKey = triggerId;
-            playAdzan();
+            playAdzan(item.key);
             if ('Notification' in window && Notification.permission === 'granted') {
+              const subText =
+                item.key === 'fajr'
+                  ? 'Adzan Subuh (Jiharkah) sedang berkumandang'
+                  : 'Adzan sedang berkumandang';
               new Notification(`Waktu Sholat ${item.label} Telah Tiba`, {
-                body: 'Adzan Irama Jiharkah sedang berkumandang',
+                body: subText,
                 icon: '/icon.svg',
               });
             }

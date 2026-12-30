@@ -1,7 +1,10 @@
 <script>
   import { Search, Bookmark } from 'lucide-svelte';
   import { DOA_CATEGORIES, DUAS } from '../lib/duas.js';
+  import { YASIN_VERSES } from '../lib/yasin.js';
+  import { TAHLIL_ITEMS } from '../lib/tahlil.js';
 
+  let subTab = $state('doa'); // 'doa' | 'yasin' | 'tahlil'
   let search = $state('');
   let activeCategory = $state('Semua');
   let bookmarks = $state(JSON.parse(localStorage.getItem('doa_bookmarks') || '[]'));
@@ -30,47 +33,104 @@
 </script>
 
 <div class="doa-page">
-  <h2>Kumpulan Doa Harian</h2>
-
-  <div class="search-box">
-    <Search size={17} color="var(--text-muted)" />
-    <input type="text" bind:value={search} placeholder="Cari doa (tidur, makan, adzan...)" />
+  <div class="seg-control">
+    <button
+      class={subTab === 'doa' ? 'seg-btn active' : 'seg-btn'}
+      onclick={() => (subTab = 'doa')}
+    >
+      Doa Harian
+    </button>
+    <button
+      class={subTab === 'yasin' ? 'seg-btn active' : 'seg-btn'}
+      onclick={() => (subTab = 'yasin')}
+    >
+      Surah Yasin
+    </button>
+    <button
+      class={subTab === 'tahlil' ? 'seg-btn active' : 'seg-btn'}
+      onclick={() => (subTab = 'tahlil')}
+    >
+      Tahlil
+    </button>
   </div>
 
-  <div class="chips">
-    {#each DOA_CATEGORIES as cat}
-      <button
-        class={activeCategory === cat ? 'chip active' : 'chip'}
-        onclick={() => (activeCategory = cat)}
-      >
-        {cat}
-      </button>
-    {/each}
-  </div>
+  {#if subTab === 'doa'}
+    <h2>Kumpulan Doa Harian</h2>
 
-  <div class="doa-list">
-    {#each filteredDuas as doa (doa.id)}
-      <div class="doa-card">
-        <div class="doa-head">
-          <div>
-            <div class="doa-title">{doa.title}</div>
-            <div class="doa-meta">{doa.category} • {doa.source}</div>
+    <div class="search-box">
+      <Search size={17} color="var(--text-muted)" />
+      <input type="text" bind:value={search} placeholder="Cari doa (tidur, makan, adzan...)" />
+    </div>
+
+    <div class="chips">
+      {#each DOA_CATEGORIES as cat}
+        <button
+          class={activeCategory === cat ? 'chip active' : 'chip'}
+          onclick={() => (activeCategory = cat)}
+        >
+          {cat}
+        </button>
+      {/each}
+    </div>
+
+    <div class="doa-list">
+      {#each filteredDuas as doa (doa.id)}
+        <div class="doa-card">
+          <div class="doa-head">
+            <div>
+              <div class="doa-title">{doa.title}</div>
+              <div class="doa-meta">{doa.category} • {doa.source}</div>
+            </div>
+            <button
+              class={bookmarks.includes(doa.id) ? 'bm-btn saved' : 'bm-btn'}
+              onclick={() => toggleBookmark(doa.id)}
+              title="Simpan Doa"
+            >
+              <Bookmark size={18} fill={bookmarks.includes(doa.id) ? 'var(--gold)' : 'none'} />
+            </button>
           </div>
-          <button
-            class={bookmarks.includes(doa.id) ? 'bm-btn saved' : 'bm-btn'}
-            onclick={() => toggleBookmark(doa.id)}
-            title="Simpan Doa"
-          >
-            <Bookmark size={18} fill={bookmarks.includes(doa.id) ? 'var(--gold)' : 'none'} />
-          </button>
-        </div>
 
-        <div class="arabic" dir="rtl">{doa.arabic}</div>
-        <div class="latin">{doa.latin}</div>
-        <div class="translation">"{doa.translation}"</div>
-      </div>
-    {/each}
-  </div>
+          <div class="arabic" dir="rtl">{doa.arabic}</div>
+          <div class="latin">{doa.latin}</div>
+          <div class="translation">"{doa.translation}"</div>
+        </div>
+      {/each}
+    </div>
+  {:else if subTab === 'yasin'}
+    <div class="surah-header">
+      <h2>Surah Yasin (يس)</h2>
+      <p>83 Ayat • Makkiyyah</p>
+    </div>
+
+    <div class="bismillah" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+
+    <div class="doa-list">
+      {#each YASIN_VERSES as verse (verse.n)}
+        <div class="doa-card">
+          <div class="verse-badge">Ayat {verse.n}</div>
+          <div class="arabic" dir="rtl">{verse.ar}</div>
+          <div class="latin">{verse.tr}</div>
+          <div class="translation">{verse.id}</div>
+        </div>
+      {/each}
+    </div>
+  {:else}
+    <div class="surah-header">
+      <h2>Bacaan Tahlil &amp; Doa Arwah</h2>
+      <p>Urutan bacaan tahlil lengkap</p>
+    </div>
+
+    <div class="doa-list">
+      {#each TAHLIL_ITEMS as item (item.id)}
+        <div class="doa-card">
+          <div class="doa-title">{item.id}. {item.title}</div>
+          <div class="arabic" dir="rtl">{item.arabic}</div>
+          <div class="latin">{item.latin}</div>
+          <div class="translation">"{item.translation}"</div>
+        </div>
+      {/each}
+    </div>
+  {/if}
 </div>
 
 <style>
@@ -81,9 +141,60 @@
     gap: 12px;
   }
 
+  .seg-control {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 4px;
+    gap: 4px;
+  }
+
+  .seg-btn {
+    padding: 9px 6px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    transition: all 0.2s ease;
+  }
+
+  .seg-btn.active {
+    background: var(--surface);
+    color: var(--primary-text);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  }
+
   h2 {
     font-size: 21px;
     font-weight: 800;
+  }
+
+  .surah-header p {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .bismillah {
+    font-family: 'Amiri', 'Traditional Arabic', serif;
+    font-size: 26px;
+    text-align: center;
+    padding: 14px;
+    background: var(--primary-soft);
+    color: var(--primary-text);
+    border-radius: 16px;
+  }
+
+  .verse-badge {
+    align-self: flex-start;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--primary-soft);
+    color: var(--primary-text);
   }
 
   .search-box {
