@@ -197,6 +197,7 @@
               <tr>
                 <td>
                   <div class="tgl-main">{row.dayLabel}</div>
+                  <div class="tgl-hijri">{row.hijri}</div>
                 </td>
                 <td class="col-imsak">{row.imsak}</td>
                 <td>{row.fajr}</td>
@@ -393,15 +394,6 @@
     border-radius: 999px;
   }
 
-  .badge-imsak {
-    font-size: 10px;
-    font-weight: 700;
-    background: var(--primary-soft);
-    color: var(--primary-text);
-    padding: 3px 9px;
-    border-radius: 999px;
-  }
-
   .prayer-right {
     display: flex;
     align-items: center;
@@ -527,6 +519,12 @@
 
   .tgl-main {
     font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .tgl-hijri {
+    font-size: 9px;
+    color: var(--text-muted);
     white-space: nowrap;
   }
 
